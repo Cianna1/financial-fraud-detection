@@ -41,4 +41,4 @@ for t in np.arange(0.1, 0.9, 0.01):
 print(f"Best threshold = {best_threshold:.2f}, F1 = {best_f1:.4f}")
 
 # 5. 保存模型和阈值
-joblib.dump((model, float(best_threshold)), ".ipynb_checkpoints/fraud_detector.pkl")
+joblib.dump((model, float(best_threshold)), "models/fraud_detector.pkl")
