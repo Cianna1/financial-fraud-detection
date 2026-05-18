@@ -11,16 +11,16 @@ producer = KafkaProducer(
 )
 topic = "transactions"
 
-# 2. 加载数据（信用卡欺诈数据集）
-df = pd.read_csv("C:\\Users\\陈一心\\.kaggle\\archive\\creditcard.csv")
+FEATURE_COLUMNS = [f"V{i}" for i in range(1, 29)] + ["Amount"]
 
-# 3. 提取特征列（不含 Time 和 Class）
-features = [col for col in df.columns if col.startswith("V")] + ["Amount"]
+# 2. 加载数据（信用卡欺诈数据集）
+df = pd.read_csv("data/creditcard.csv")
+
 sample_df = df.sample(n=50, random_state=42)  # 可调整条数
 
 # 4. 模拟发送数据
 for _, row in sample_df.iterrows():
-    msg = {col: float(row[col]) for col in features}
+    msg = {col: float(row[col]) for col in FEATURE_COLUMNS}
     producer.send(topic, msg)
     print(f"[Kafka] 已发送: {msg}")
     time.sleep(1)  # 每秒一条，模拟实时流
