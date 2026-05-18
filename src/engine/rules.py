@@ -1,4 +1,7 @@
 # rules.py
+import time
+from typing import Optional
+
 from durable.lang import *
 
 rule_results = {}
@@ -123,6 +126,25 @@ with ruleset('fraud'):
 
 def get_rule_result(msg_id):
     return rule_results.pop(msg_id, None)
+
+
+def evaluate_transaction(tx: dict, timeout_s: float = 0.5) -> Optional[dict]:
+    """Post a transaction to the ruleset and return the first rule hit, if any."""
+    msg_id = tx.get("__id__")
+    if msg_id is None:
+        raise ValueError("Transaction dict must include '__id__'")
+
+    rule_results.pop(msg_id, None)
+    post("fraud", tx)
+
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if msg_id in rule_results:
+            return rule_results.pop(msg_id)
+        time.sleep(0.001)
+
+    return rule_results.pop(msg_id, None)
+
 
 print("[rules.py] 规则系统已加载 ✔")
 
